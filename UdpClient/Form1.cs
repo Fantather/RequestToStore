@@ -1,10 +1,15 @@
 ﻿using System.Net;
 using System.Net.Sockets;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
-using UdpClientProj.ConnectionClass;
+using UdpClientProj.ConnectionClasses;
+using UdpClientProj.Controller;
+using UdpClientProj.Enums;
+using UdpClientProj.Enums.ProductsEnum;
+using UdpClientProj.MessageClass;
 using UdpClientProj.ProductClass;
-using UdpClientProj.ProductsEnum;
 
 // Завдання 1
 // Створіть серверний додаток за допомогою, якого можна дізнаватися ціни на комп'ютерні комплектуючі
@@ -39,6 +44,7 @@ namespace UdpClientProj
 {
     public partial class Form1 : Form
     {
+        private UdpClientController _controller = new UdpClientController();
         public Form1()
         {
             InitializeComponent();
@@ -48,7 +54,7 @@ namespace UdpClientProj
         {
             try
             {
-                await PingServerAsync(ServerIpTextBox.Text, 50000);
+                await _controller.PingServerAsync(ServerIpTextBox.Text, 50000);
                 MessageBox.Show("Сервер ответил");
             }
             catch (SocketException ex)
@@ -69,7 +75,7 @@ namespace UdpClientProj
         {
             try
             {
-                List<Product> productsList = await RequestProductFromServer();
+                List<Product> productsList = await _controller.RequestProductFromServer(productsListBox.SelectedItems, ServerIpTextBox.Text);
                 ShowProductList(productsList);
             }
             catch (SocketException ex)
@@ -86,59 +92,19 @@ namespace UdpClientProj
             }
         }
 
-        // Отправляет серверу объект PingRequest и ожидает объект PingResponse в ответ
-        // Ожидает в течении 10 секунд, иначе будет брошена ошибка SocketException
-        private async Task PingServerAsync(string host, int port)
-        {
-            UdpClient client = new(host, port);
-            byte[] ping = JsonSerializer.SerializeToUtf8Bytes(new PingRequest());
-            await client.SendAsync(ping, ping.Length);
-
-            byte[] reseivedBytes = await WaitRequestFromServer(client);
-            JsonSerializer.Deserialize<PingResponse>(reseivedBytes);
-        }
-
-        // Копирует выбранные enum Products из productsListBox, сохраняет их в List и отправляет на сервер
-        // Ожидает 10 секунд List из объектов Product, соответсвующих запросу и возвращает его
-        private async Task<List<Product>> RequestProductFromServer()
-        {
-            List<Products> requestringProducts = new List<Products>();
-            foreach (Products product in productsListBox.SelectedItems)
-            {
-                requestringProducts.Add(product);
-            }
-
-            using UdpClient client = new(ServerIpTextBox.Text, 50000);
-            byte[] data = JsonSerializer.SerializeToUtf8Bytes(requestringProducts);
-            await client.SendAsync(data, data.Length);
-
-
-            byte[] reseivedBytes = await WaitRequestFromServer(client);
-            return JsonSerializer.Deserialize<List<Product>>(reseivedBytes);
-        }
-
-        // Ожидает ответа сервера и переданное количество милисекунд и возвращает полученные байты наружу
-        private async Task<byte[]> WaitRequestFromServer(UdpClient client, int timeout = 10000)
-        {
-            client.Client.ReceiveTimeout = timeout;
-
-            IPEndPoint remoteEP = new(IPAddress.Any, 0);
-            return await Task.Run(() => client.Receive(ref remoteEP));
-        }
-
         // Заполняет productsResultTextBox
         private void ShowProductList(List<Product> products)
         {
             foreach (Product product in products)
             {
-                productsResultTextBox.Text += $"{product.Name}\n" + $"Цена: {product.Price}\n" + "\n";
+                productInfoRichTextBox.AppendText($"{product.Name}\n" + $"Цена: {product.Price}\n" + "\n");
             }
         }
 
         // Вызывается сразу после срабатывания конструктора и заполняет productsListBox элементами enum Products
         private void Form1_Load(object sender, EventArgs e)
         {
-            productsListBox.DataSource = Enum.GetValues<Products>();
+            productsListBox.DataSource = Enum.GetValues<ProductsType>();
         }
     }
 }

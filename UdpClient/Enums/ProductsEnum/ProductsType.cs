@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace UdpClientProj.ProductsEnum
+namespace UdpClientProj.Enums.ProductsEnum
 {
-    public enum Products
+    public enum ProductsType
     {
         Processor,
         VideoCard,

@@ -30,9 +30,9 @@
         {
             connectByIpButton = new Button();
             ServerIpTextBox = new TextBox();
-            productsResultTextBox = new TextBox();
             requestDataFromServerButton = new Button();
             productsListBox = new ListBox();
+            productInfoRichTextBox = new RichTextBox();
             SuspendLayout();
             // 
             // connectByIpButton
@@ -53,15 +53,6 @@
             ServerIpTextBox.TabIndex = 1;
             ServerIpTextBox.Text = "127.0.0.1";
             // 
-            // productsResultTextBox
-            // 
-            productsResultTextBox.Location = new Point(22, 12);
-            productsResultTextBox.Multiline = true;
-            productsResultTextBox.Name = "productsResultTextBox";
-            productsResultTextBox.ReadOnly = true;
-            productsResultTextBox.Size = new Size(570, 426);
-            productsResultTextBox.TabIndex = 2;
-            // 
             // requestDataFromServerButton
             // 
             requestDataFromServerButton.Location = new Point(642, 395);
@@ -81,14 +72,22 @@
             productsListBox.Size = new Size(173, 274);
             productsListBox.TabIndex = 4;
             // 
+            // productInfoRichTextBox
+            // 
+            productInfoRichTextBox.Location = new Point(12, 23);
+            productInfoRichTextBox.Name = "productInfoRichTextBox";
+            productInfoRichTextBox.Size = new Size(568, 415);
+            productInfoRichTextBox.TabIndex = 5;
+            productInfoRichTextBox.Text = "";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(productInfoRichTextBox);
             Controls.Add(productsListBox);
             Controls.Add(requestDataFromServerButton);
-            Controls.Add(productsResultTextBox);
             Controls.Add(ServerIpTextBox);
             Controls.Add(connectByIpButton);
             Name = "Form1";
@@ -102,8 +101,8 @@
 
         private Button connectByIpButton;
         private TextBox ServerIpTextBox;
-        private TextBox productsResultTextBox;
         private Button requestDataFromServerButton;
         private ListBox productsListBox;
+        private RichTextBox productInfoRichTextBox;
     }
 }
